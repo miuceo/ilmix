@@ -6,17 +6,104 @@ Production-ready backend API for **Ilmix** — a modern online learning platform
 
 ## 🛠 Tech Stack
 
-- **Framework**: FastAPI (Python 3.12)
-- **Database & ORM**: PostgreSQL with async SQLAlchemy 2.0 & `asyncpg`
+- **Framework**: FastAPI (Python 3.11 / 3.12)
+- **Database & ORM**: SQLite (Async) with `aiosqlite` & SQLAlchemy 2.0
 - **Schema Validation & Settings**: Pydantic v2 & `pydantic-settings`
 - **Authentication**: JWT (Access + Refresh tokens) with bcrypt via Passlib
-- **Database Migrations**: Alembic (async configuration)
-- **Containerization**: Multi-stage production `Dockerfile` & `docker-compose.yml`
-- **Testing**: Pytest, `pytest-asyncio`, `httpx` (using async SQLite for zero-config isolated testing)
+- **Database Migrations**: Alembic (async SQLite configuration)
+- **Deployment**: Render Blueprint (`render.yaml`), Native Python runtime, or Docker
+- **Testing**: Pytest, `pytest-asyncio`, `httpx` (async in-memory testing)
 
 ---
 
-## 📁 Project Structure
+## ⚡ Quick Start (Local Development)
+
+1. **Create and activate virtual environment**:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+
+2. **Copy environment variables**:
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Run Alembic migrations** (or let the app auto-create tables on startup):
+   ```bash
+   alembic upgrade head
+   ```
+
+4. **Seed initial sample data**:
+   ```bash
+   python -m scripts.seed
+   ```
+
+5. **Start development server**:
+   ```bash
+   uvicorn app.main:app --reload --port 8000
+   ```
+
+The API will be live at:
+- **Swagger Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- **ReDoc Documentation**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+- **Health Check**: [http://localhost:8000/health](http://localhost:8000/health)
+
+---
+
+## 🧪 Running Tests
+
+Run the test suite:
+
+```bash
+pytest -v
+```
+
+All test cases run asynchronously using an in-memory SQLite async engine (`sqlite+aiosqlite:///:memory:`).
+
+---
+
+## 🔐 Default Seeded Accounts
+
+| Role | Email | Password | Permissions |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@ilmix.com` | `Password123!` | Manage categories, manage all courses/lessons |
+| **Instructor** | `sarah@ilmix.com` | `Password123!` | Create & manage authored courses & lessons |
+| **Student** | `student@ilmix.com` | `Password123!` | View courses, enroll, track progress, leave reviews |
+
+---
+
+## 🚀 Deploying to Render
+
+### Option A: Render Blueprint (1-Click Deployment via GitHub)
+
+1. Push your repository to GitHub.
+2. In your [Render Dashboard](https://dashboard.render.com/):
+   - Click **New +** → **Blueprint**.
+   - Select your GitHub repository.
+   - Render detects [`render.yaml`](file:///Users/miuceo/.gemini/antigravity/scratch/ilmix-backend/render.yaml) automatically.
+3. Click **Apply**. Render will install dependencies, run migrations, and launch your API service!
+
+---
+
+### Option B: Manual Web Service Setup on Render
+
+1. On [Render Dashboard](https://dashboard.render.com/):
+   - Click **New +** → **Web Service**.
+   - Select your GitHub repository.
+2. Fill in the settings:
+   - **Runtime**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+3. Add Environment Variables (under the **Environment** tab):
+   - `DATABASE_URL`: `sqlite+aiosqlite:///./ilmix.db`
+   - `JWT_SECRET`: Generate a secure string (e.g. `openssl rand -hex 32`)
+   - `JWT_ALGORITHM`: `HS256`
+   - `ENVIRONMENT`: `production`
+   - `DEBUG`: `False`
+   - `CORS_ORIGINS`: `*` (or your frontend domain)
+4. Click **Deploy Web Service**. Render will build and launch the API!
 
 ```
 ilmix-backend/

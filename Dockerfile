@@ -28,9 +28,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Create non-root user
+# Create non-root user and app data directory
 RUN addgroup --system --gid 1001 appgroup && \
-    adduser --system --uid 1001 --gid 1001 appuser
+    adduser --system --uid 1001 --gid 1001 appuser && \
+    mkdir -p /app/data && chown -R appuser:appgroup /app
 
 # Copy installed python packages from builder
 COPY --from=builder /root/.local /home/appuser/.local

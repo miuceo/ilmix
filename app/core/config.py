@@ -16,22 +16,23 @@ class Settings(BaseSettings):
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
 
-    # Database
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres@localhost:5432/ilmix_db"
+    # Database (Default: Async SQLite)
+    DATABASE_URL: str = "sqlite+aiosqlite:///./ilmix.db"
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def assemble_async_db_url(cls, v: str) -> str:
         if not v:
-            return v
-        # Normalize Render/Heroku postgres:// or postgresql:// to postgresql+asyncpg://
-        if v.startswith("postgres://"):
+            return "sqlite+aiosqlite:///./ilmix.db"
+        # If user specifies sqlite:/// convert to sqlite+aiosqlite:///
+        if v.startswith("sqlite:///") and not v.startswith("sqlite+aiosqlite:///"):
+            v = v.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
+        elif v.startswith("sqlite://"):
+            v = v.replace("sqlite://", "sqlite+aiosqlite://", 1)
+        elif v.startswith("postgres://"):
             v = v.replace("postgres://", "postgresql+asyncpg://", 1)
         elif v.startswith("postgresql://") and not v.startswith("postgresql+asyncpg://"):
             v = v.replace("postgresql://", "postgresql+asyncpg://", 1)
-        # asyncpg doesn't accept ?sslmode=, need to handle query params if present
-        if "sslmode=require" in v and "ssl=" not in v:
-            v = v.replace("sslmode=require", "ssl=require")
         return v
 
     # Security

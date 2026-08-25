@@ -1,22 +1,19 @@
 services:
   - type: web
     name: ilmix-backend
-    runtime: docker
-    dockerfilePath: Dockerfile
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     plan: free
     region: oregon
     healthCheckPath: /health
     envVars:
-      - key: PORT
-        value: 8000
       - key: ENVIRONMENT
         value: production
       - key: DEBUG
         value: "False"
       - key: DATABASE_URL
-        fromDatabase:
-          name: ilmix-db
-          property: connectionString
+        value: sqlite+aiosqlite:///./ilmix.db
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_ALGORITHM
@@ -27,10 +24,3 @@ services:
         value: 7
       - key: CORS_ORIGINS
         value: "*"
-
-databases:
-  - name: ilmix-db
-    plan: free
-    region: oregon
-    databaseName: ilmix_db
-    user: ilmix_user
