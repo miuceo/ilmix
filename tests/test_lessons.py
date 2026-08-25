@@ -10,8 +10,12 @@ async def test_lesson_permissions_and_crud(
     student_auth: dict,
 ):
     # Setup category and course
-    cats = (await client.get("/api/v1/categories")).json()
-    cat_id = cats[0]["id"]
+    cat_res = await client.post(
+        "/api/v1/categories",
+        json={"name": "Lesson Mgmt Category", "slug": "lesson-mgmt-cat"},
+        headers=admin_auth,
+    )
+    cat_id = cat_res.json()["id"]
 
     course_res = await client.post(
         "/api/v1/courses",

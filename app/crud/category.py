@@ -34,7 +34,9 @@ async def create_category(db: AsyncSession, category_in: CategoryCreate) -> Cate
     # Check if slug exists, if so append count
     existing = await get_category_by_slug(db, slug)
     if existing:
-        slug = f"{slug}-{int(re.findall(r'(\d+)$', slug)[0]) + 1 if re.search(r'(\d+)$', slug) else 1}"
+        digit_match = re.findall(r"(\d+)$", slug)
+        next_num = int(digit_match[0]) + 1 if digit_match else 1
+        slug = f"{slug}-{next_num}"
 
     category = Category(
         name=category_in.name.strip(),

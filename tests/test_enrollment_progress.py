@@ -10,8 +10,12 @@ async def test_enrollment_progress_and_reviews_workflow(
     student_auth: dict,
 ):
     # Setup category and course
-    cats = (await client.get("/api/v1/categories")).json()
-    cat_id = cats[0]["id"]
+    cat_res = await client.post(
+        "/api/v1/categories",
+        json={"name": "Full Stack Category", "slug": "full-stack-cat"},
+        headers=admin_auth,
+    )
+    cat_id = cat_res.json()["id"]
 
     course_res = await client.post(
         "/api/v1/courses",

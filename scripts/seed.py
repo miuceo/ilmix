@@ -2,7 +2,8 @@ import asyncio
 from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from app.db.session import AsyncSessionLocal
+from app.db.base import Base
+from app.db.session import AsyncSessionLocal, engine
 from app.models.user import User, UserRole
 from app.models.category import Category
 from app.models.course import Course
@@ -12,6 +13,8 @@ from app.core.security import get_password_hash
 
 async def seed_data():
     print("Starting database seeding...")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     async with AsyncSessionLocal() as session:
         # 1. Seed Users
         users_data = [

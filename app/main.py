@@ -6,9 +6,15 @@ from app.core.config import settings
 from app.api.v1 import api_router
 
 
+from app.db.base import Base
+from app.db.session import engine
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup tasks if any
+    # Auto-initialize database tables in dev / sqlite
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     # Shutdown tasks if any
 
